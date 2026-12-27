@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BLUESKY - TANSANG</title>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #030712;
+            --glass: rgba(9, 17, 34, 0.56);
+            --glass-strong: rgba(13, 25, 48, 0.78);
+            --line: rgba(56, 189, 248, 0.36);
+            --sky: #38bdf8;
+            --cyan: #00f0ff;
+            --violet: #a855f7;
+            --ok: #00ff9d;
+            --danger: #ff3b7f;
+            --txt: #f0f9ff;
+            --sub: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.22), transparent 42%),
+                radial-gradient(circle at 82% 20%, rgba(168, 85, 247, 0.18), transparent 45%),
+                radial-gradient(circle at 50% 95%, rgba(0, 240, 255, 0.14), transparent 50%),
+                var(--bg);
+            color: var(--txt);
+            font-family: 'Chakra Petch', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 22px 14px 44px;
+            overflow-x: hidden;
+        }
+        .hidden { display: none !important; }
+        #v23Frame { position: fixed; inset: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+        /* Khung kính mờ căn giữa */
+        .shell {
+            width: 100%;
+            max-width: 470px;
+            background: var(--glass);
+            backdrop-filter: blur(18px) saturate(145%);
+            -webkit-backdrop-filter: blur(18px) saturate(145%);
+            border: 1.5px solid var(--line);
+            border-radius: 24px;
+            padding: 22px 18px;
+            box-shadow:
+                0 18px 50px rgba(0, 0, 0, 0.55),
+                0 0 36px rgba(56, 189, 248, 0.16),
+                inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            position: relative;
+            overflow: hidden;
+        }
+        .shell::before {
+            content: '';
+            position: absolute; top: 0; left: 0; right: 0; height: 2.5px;
+            background: linear-gradient(90deg, var(--sky), var(--cyan), var(--violet), var(--sky));
+        }
+
+        .top {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            margin-bottom: 14px;
+        }
+        .brand {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 14.5px; font-weight: 900; letter-spacing: 0.08em;
+            background: linear-gradient(90deg, #e0f2fe, var(--sky), var(--cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45));
+        }
+        .badge {
+            font-size: 10.5px; font-weight: 700; padding: 5px 11px; border-radius: 99px;
+            border: 1px solid rgba(0, 255, 157, 0.45);
+            color: var(--ok); background: rgba(0, 255, 157, 0.09);
+            white-space: nowrap;
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .kv {
+            display: flex; flex-direction: column; gap: 2px;
+            background: rgba(3, 9, 20, 0.62);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 13px;
+            padding: 9px 11px;
+            font-size: 11.5px;
+        }
+        .kv.full { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
+        .kv span { color: var(--sub); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+        .kv strong { color: var(--cyan); font-size: 12px; word-break: break-all; }
+
+        input {
+            width: 100%; padding: 13px 14px; border-radius: 13px;
+            background: rgba(3, 8, 18, 0.72);
+            border: 1.5px solid rgba(56, 189, 248, 0.35);
+            color: #fff; font-family: inherit; font-size: 13px; outline: none;
+            margin-bottom: 11px;
+        }
+        input:focus { border-color: var(--cyan); box-shadow: 0 0 16px rgba(0, 240, 255, 0.25); }
+
+        .btn {
+            width: 100%; padding: 12.5px 14px; border-radius: 13px; border: none;
+            font-family: 'Orbitron', sans-serif; font-size: 11.5px; font-weight: 900;
+            letter-spacing: 0.08em; cursor: pointer; text-transform: uppercase;
+            transition: transform 0.14s ease, opacity 0.2s ease;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-go {
+            background: linear-gradient(90deg, var(--sky), var(--cyan), var(--violet));
+            color: #030712;
+        }
+        .btn-sub {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--txt);
+        }
+        .btn-off {
+            background: rgba(255, 59, 127, 0.15);
+            border: 1px solid rgba(255, 59, 127, 0.5);
+            color: #ff9ec0;
+        }
+
+        .tabs {
+            display: flex; gap: 6px; margin: 12px 0;
+        }
+        .tab {
+            flex: 1; padding: 9px 6px; border-radius: 11px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--sub); font-family: 'Orbitron', sans-serif;
+            font-size: 10px; font-weight: 700; cursor: pointer;
+        }
+        .tab.active {
+            color: #030712;
+            background: linear-gradient(90deg, var(--sky), var(--cyan));
+            border-color: transparent;
+        }
+
+        .mod-list {
+            max-height: 340px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding-right: 2px;
+        }
+        .mod-list::-webkit-scrollbar { width: 4px; }
+        .mod-list::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.4); border-radius: 99px; }
+
+        .mod-card {
+            background: var(--glass-strong);
+            border: 1px solid rgba(56, 189, 248, 0.26);
+            border-radius: 16px;
+            padding: 13px 14px;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .mod-card.on {
+            border-color: rgba(0, 255, 157, 0.65);
+            box-shadow: 0 0 20px rgba(0, 255, 157, 0.14);
+        }
+        .mod-row {
+            display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        }
+        .mod-name { font-family: 'Orbitron', sans-serif; font-size: 12.5px; color: #fff; }
+        .mod-desc { font-size: 11px; color: var(--sub); margin-top: 5px; }
+        .mod-meta {
+            display: flex; flex-wrap: wrap; gap: 8px;
+            margin-top: 8px; font-size: 10.5px; color: var(--sky);
+        }
+
+        .switch { position: relative; display: inline-block; width: 50px; height: 28px; flex-shrink: 0; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; inset: 0; border-radius: 99px; cursor: pointer;
+            background: rgba(30, 41, 59, 0.9); border: 1px solid rgba(255, 255, 255, 0.16);
+            transition: 0.25s;
+        }
+        .slider::before {
+            content: ''; position: absolute; width: 20px; height: 20px; left: 3px; bottom: 3px;
+            border-radius: 50%; background: #fff; transition: 0.25s;
+        }
+        input:checked + .slider {
+            background: rgba(0, 255, 157, 0.28);
+            border-color: var(--ok);
+            box-shadow: 0 0 14px rgba(0, 255, 157, 0.45);
+        }
+        input:checked + .slider::before { transform: translateX(22px); background: var(--ok); }
+
+        .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+
+        #toast {
+            position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+            background: rgba(9, 17, 34, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1.5px solid var(--cyan); color: #fff;
+            padding: 10px 16px; border-radius: 12px; font-size: 12px; z-index: 99;
+            max-width: 92vw; text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <iframe id="v23Frame" src="about:blank" referrerpolicy="no-referrer"></iframe>
+
+    <div class="shell">
+        <div class="top">
+            <div class="brand">BLUESKY - TANSANG</div>
+            <div class="badge" id="timerText">--:--:--</div>
+        </div>
+
+        <div class="meta-grid">
+            <div class="kv"><span>IP Hiện Tại</span><strong id="ipText">Đang lấy...</strong></div>
+            <div class="kv"><span>Đang Bật</span><strong id="activeCountText">0 chức năng</strong></div>
+            <div class="kv full"><span>Server / Port</span><strong id="serverPortText">157.66.218.117:4327</strong></div>
+        </div>
+
+        <div id="authBox">
+            <input type="text" id="keyInput" placeholder="Nhập Key kích hoạt" autocomplete="off">
+            <button class="btn btn-go" id="btnAuth" onclick="authAndLoad()">Kích Hoạt Panel V3</button>
+        </div>
+
+        <div id="panelBox" class="hidden">
+            <div class="tabs">
+                <button class="tab active" data-game="ff_normal" onclick="switchGame('ff_normal', this)">FF Normal</button>
+                <button class="tab" data-game="ff_max" onclick="switchGame('ff_max', this)">FF MAX</button>
+                <button class="tab" data-game="ff_ob" onclick="switchGame('ff_ob', this)">FF OB</button>
+            </div>
+
+            <div class="mod-list" id="modList"></div>
+
+            <div class="actions">
+                <button class="btn btn-sub" onclick="resetIP()">Reset IP</button>
+                <button class="btn btn-off" onclick="turnOffAll()">Tắt Tất Cả</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="hidden"></div>
+
+    <script>
+        // Đổi thành link Cloudflare Worker của bạn
+        const V23_URL = 'https://v23-proxy.ngotansangdeptrai0904.workers.dev/';
+        const V23_FRAME = 'https://solitudepremium.click/solitude/v23.php';
+        const UI_SERVER = '157.66.218.117';
+        const UI_PORT = '4327';
+
+        let uuid = '';
+        let ip = '';
+        let keyCode = '';
+        let expiresAt = 0;
+        let timer = null;
+        let currentGame = 'ff_normal';
+        let aims = [];
+        const activeMap = new Map(); // key: file -> aim obj
+        let busy = false;
+
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toast._t);
+            toast._t = setTimeout(() => el.classList.add('hidden'), 2600);
+        }
+
+        function initUUID() {
+            try { uuid = localStorage.getItem('panel_v3_uuid') || ''; } catch (_) {}
+            if (!/^ZENIS-[0-9A-F]{8}-[0-9A-F]{4}$/.test(uuid)) {
+                const hex = Array.from({ length: 12 }, () => Math.floor(Math.random() * 16).toString(16).toUpperCase()).join('');
+                uuid = `ZENIS-${hex.slice(0, 8)}-${hex.slice(8, 12)}`;
+                try { localStorage.setItem('panel_v3_uuid', uuid); } catch (_) {}
+            }
+            document.getElementById('v23Frame').src = `${V23_FRAME}?browser_uuid=${encodeURIComponent(uuid)}`;
+        }
+
+        async function loadIP() {
+            for (const u of ['https://api4.ipify.org?format=json', 'https://api.ipify.org?format=json']) {
+                try {
+                    const r = await fetch(u, { cache: 'no-store' });
+                    const d = await r.json();
+                    if (d && d.ip) {
+                        ip = String(d.ip).trim();
+                        document.getElementById('ipText').textContent = ip;
+                        return;
+                    }
+                } catch (_) {}
+            }
+            document.getElementById('ipText').textContent = 'Không rõ';
+        }
+
+        async function callV23(payload) {
+            const fd = new FormData();
+            Object.entries(payload).forEach(([k, v]) => fd.append(k, v));
+            const r = await fetch(V23_URL, { method: 'POST', body: fd });
+            return await r.json();
+        }
+
+        function startTimer() {
+            clearInterval(timer);
+            if (!expiresAt) return;
+            const tick = () => {
+                const rem = Math.max(0, expiresAt - Math.floor(Date.now() / 1000));
+                const h = String(Math.floor(rem / 3600)).padStart(2, '0');
+                const m = String(Math.floor((rem % 3600) / 60)).padStart(2, '0');
+                const s = String(rem % 60).padStart(2, '0');
+                document.getElementById('timerText').textContent = rem > 0 ? `${h}:${m}:${s}` : 'HẾT HẠN';
+            };
+            tick();
+            timer = setInterval(tick, 1000);
+        }
+
+        function updateActiveBadge() {
+            document.getElementById('activeCountText').textContent = `${activeMap.size} chức năng`;
+        }
+
+        function renderAims() {
+            const box = document.getElementById('modList');
+            if (!aims.length) {
+                box.innerHTML = '<div class="mod-card"><div class="mod-desc">Không có chức năng nào trả về từ v23.php.</div></div>';
+                return;
+            }
+            box.innerHTML = aims.map((a, idx) => {
+                const file = a.file || a.file_name || `mod_${idx}`;
+                const name = a.name || a.mod || file;
+                const desc = a.desc || a.description || 'Chức năng từ hệ thống v23.php';
+                const isOn = activeMap.has(file);
+                return `
+                    <div class="mod-card ${isOn ? 'on' : ''}" id="card_${idx}">
+                        <div class="mod-row">
+                            <div class="mod-name">${name}</div>
+                            <label class="switch">
+                                <input type="checkbox" ${isOn ? 'checked' : ''} onchange="toggleAim(${idx}, this.checked)">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="mod-desc">${desc}</div>
+                        <div class="mod-meta">
+                            <span>FILE: ${file}</span>
+                            <span>${isOn ? 'TRẠNG THÁI: ĐANG BẬT' : 'TRẠNG THÁI: TẮT'}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function fetchAims(gameType) {
+            const box = document.getElementById('modList');
+            box.innerHTML = '<div class="mod-card"><div class="mod-desc">Đang tải toàn bộ chức năng...</div></div>';
+            try {
+                const res = await callV23({ action: 'get_aims', game_type: gameType });
+                aims = Array.isArray(res?.aims) ? res.aims : [];
+            } catch (_) {
+                aims = [];
+            }
+            renderAims();
+        }
+
+        async function switchGame(gameType, el) {
+            currentGame = gameType;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            if (el) el.classList.add('active');
+            await fetchAims(gameType);
+        }
+
+        async function authAndLoad() {
+            const k = document.getElementById('keyInput').value.trim();
+            if (!k) return toast('Nhập Key trước.');
+            const btn = document.getElementById('btnAuth');
+            btn.disabled = true;
+            btn.textContent = 'Đang xác thực...';
+
+            try {
+                const res = await callV23({
+                    action: 'check_key',
+                    key_code: k,
+                    browser_uuid: uuid,
+                    client_ip: ip
+                });
+                if (!res || res.status !== 'success') {
+                    return toast((res && res.message) || 'Key không hợp lệ.');
+                }
+                keyCode = k;
+                expiresAt = Number(res.expires_at || 0);
+                startTimer();
+
+                document.getElementById('authBox').classList.add('hidden');
+                document.getElementById('panelBox').classList.remove('hidden');
+                await fetchAims(currentGame);
+                toast('Đã mở full chức năng BLUESKY - TANSANG.');
+            } catch (_) {
+                toast('Lỗi kết nối Worker.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Kích Hoạt Panel V3';
+            }
+        }
+
+        async function toggleAim(idx, checked) {
+            if (busy || !keyCode) return;
+            const item = aims[idx];
+            if (!item) return;
+
+            const file = item.file || item.file_name || '';
+            const name = item.name || item.mod || file;
+            busy = true;
+
+            try {
+                if (checked) {
+                    const res = await callV23({
+                        action: 'add_ip',
+                        key_code: keyCode,
+                        file_name: file,
+                        mod_type: name,
+                        game_type: currentGame,
+                        browser_uuid: uuid,
+                        client_ip: ip
+                    });
+                    if (!res || res.status !== 'success') {
+                        toast((res && res.message) || `Không bật được ${name}.`);
+                        renderAims();
+                        return;
+                    }
+                    if (res.ip) {
+                        ip = String(res.ip).trim();
+                        document.getElementById('ipText').textContent = ip;
+                    }
+                    if (res.expires_at) { expiresAt = Number(res.expires_at); startTimer(); }
+                    activeMap.set(file, { file, name, game_type: currentGame });
+                    toast(res.message || `Đã bật ${name}.`);
+                } else {
+                    await callV23({
+                        action: 'remove_ip',
+                        key_code: keyCode,
+                        file_name: file,
+                        mod_type: name,
+                        game_type: currentGame,
+                        client_ip: ip
+                    });
+                    activeMap.delete(file);
+                    toast(`Đã tắt ${name}.`);
+                }
+            } catch (_) {
+                toast('Lỗi gọi Worker.');
+            } finally {
+                busy = false;
+                updateActiveBadge();
+                renderAims();
+            }
+        }
+
+        async function turnOffAll() {
+            if (busy || !keyCode) return;
+            busy = true;
+            try {
+                for (const [, item] of activeMap.entries()) {
+                    try {
+                        await callV23({
+                            action: 'remove_ip',
+                            key_code: keyCode,
+                            file_name: item.file,
+                            mod_type: item.name,
+                            game_type: item.game_type || currentGame,
+                            client_ip: ip
+                        });
+                    } catch (_) {}
+                }
+                activeMap.clear();
+                updateActiveBadge();
+                renderAims();
+                toast('Đã tắt toàn bộ chức năng.');
+            } finally {
+                busy = false;
+            }
+        }
+
+        async function resetIP() {
+            if (!keyCode) return toast('Chưa có Key.');
+            try {
+                await callV23({
+                    action: 'reset_ip',
+                    key_code: keyCode,
+                    client_ip: ip,
+                    browser_uuid: uuid
+                });
+            } catch (_) {}
+            await loadIP();
+            toast('Đã reset IP.');
+        }
+
+        document.getElementById('serverPortText').textContent = `${UI_SERVER}:${UI_PORT}`;
+        initUUID();
+        loadIP();
+    </script>
+</body>
+</html>
